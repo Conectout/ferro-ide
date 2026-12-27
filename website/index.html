@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark-pro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FerroIDE — Professional Rust IDE | ferroide.conectout.com</title>
+  <meta
+    name="description"
+    content="FerroIDE is a fast, professional Rust IDE built with a Rust Axum backend, bundled Monaco Editor, rust-analyzer LSP, Windows ConPTY terminal, automatic MSVC detection, and one-click .exe export."
+  />
+  <link rel="canonical" href="https://ferroide.conectout.com/" />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ferroide.conectout.com/" />
+  <meta property="og:title" content="FerroIDE — Professional Rust IDE" />
+  <meta
+    property="og:description"
+    content="Local Rust IDE powered by Axum, Monaco Editor, rust-analyzer LSP, ConPTY terminal, and automatic MSVC toolchain detection. Download standalone ferro-ide.exe for Windows."
+  />
+  <meta property="og:image" content="https://ferroide.conectout.com/assets/workbench.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FerroIDE — Professional Rust IDE" />
+  <meta
+    name="twitter:description"
+    content="A standalone Rust IDE with Monaco, rust-analyzer LSP, Cargo suite, ConPTY terminal, and one-click .exe export."
+  />
+  <meta name="twitter:image" content="https://ferroide.conectout.com/assets/workbench.png" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "FerroIDE",
+      "operatingSystem": "Windows 10, Windows 11",
+      "applicationCategory": "DeveloperApplication",
+      "softwareVersion": "0.1.0",
+      "url": "https://ferroide.conectout.com/",
+      "downloadUrl": "https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe",
+      "publisher": {
+        "@type": "Organization",
+        "name": "CONECTOUT",
+        "url": "https://conectout.com"
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <img src="assets/logo.png" alt="FerroIDE Logo" class="brand-logo" />
+        <div class="brand-text">
+          <span class="brand-name">FerroIDE</span>
+          <span class="brand-sub">ferroide.conectout.com</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#features">Features</a>
+        <a href="#playground">Interactive Preview</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#toolchain">Toolchain</a>
+        <a href="#download">Download</a>
+      </nav>
+
+      <div class="header-actions">
+        <select id="themeSelect" class="theme-select" aria-label="Select IDE theme">
+          <option value="dark-pro">Dark Pro</option>
+          <option value="rustacean">Warm Rustacean</option>
+          <option value="zed-minimal">Zed Minimal</option>
+          <option value="light">Clean Light</option>
+        </select>
+        <a
+          class="btn btn-ghost hide-sm"
+          href="https://github.com/Rao236/ferro-ide"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub
+        </a>
+        <a
+          class="btn btn-primary"
+          href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+        >
+          Download .exe
+        </a>
+        <button id="mobileMenuBtn" class="menu-btn" type="button" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div id="mobileNav" class="mobile-nav" hidden>
+      <a href="#features">Features</a>
+      <a href="#playground">Interactive Preview</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#toolchain">Toolchain</a>
+      <a href="#download">Download</a>
+      <a href="https://github.com/Rao236/ferro-ide" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-pills">
+          <span class="pill pill-accent">Rust 2024 Edition</span>
+          <span class="pill" id="releasePill">v0.1.0 • Windows x64 Standalone</span>
+          <span class="pill">By CONECTOUT</span>
+        </div>
+
+        <h1 class="hero-title">
+          A Professional Rust IDE.<br />
+          <span class="gradient-text">Built in Rust. Ready in One Click.</span>
+        </h1>
+
+        <p class="hero-lead">
+          FerroIDE pairs a high-speed <strong>Axum + Tokio</strong> Rust backend with a locally bundled
+          <strong>Monaco Editor</strong>, full <strong>rust-analyzer LSP</strong>, native Windows
+          <strong>ConPTY terminal</strong>, automatic Visual Studio <strong>MSVC linker detection</strong>,
+          and direct <strong>.exe release export</strong> — packaged into a single standalone executable.
+        </p>
+
+        <div class="hero-cta">
+          <a
+            class="btn btn-primary btn-lg"
+            href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download ferro-ide.exe
+            <span class="btn-meta" id="exeSizeLabel">17.86 MB</span>
+          </a>
+
+          <a class="btn btn-outline btn-lg" href="#playground">
+            Explore Interactive Demo
+          </a>
+
+          <a
+            class="btn btn-ghost btn-lg"
+            href="https://github.com/Rao236/ferro-ide"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Star on GitHub
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>17.86 MB</strong>
+            <span>Single-File Standalone .exe</span>
+          </div>
+          <div class="stat-item">
+            <strong>Full LSP</strong>
+            <span>rust-analyzer + Inlay Hints</span>
+          </div>
+          <div class="stat-item">
+            <strong>5 Themes</strong>
+            <span>Dark Pro, Rustacean, Zed &amp; More</span>
+          </div>
+          <div class="stat-item">
+            <strong>Zero Config</strong>
+            <span>Auto-Detects Windows MSVC</span>
+          </div>
+        </div>
+
+        <div class="workbench-frame">
+          <div class="frame-chrome">
+            <div class="chrome-dots"><span></span><span></span><span></span></div>
+            <div class="chrome-title mono">FerroIDE — sample-workspace (http://127.0.0.1:4321)</div>
+            <div class="chrome-status"><span class="status-dot"></span> rust-analyzer: ready</div>
+          </div>
+          <img
+            src="assets/workbench.png"
+            alt="FerroIDE workbench showing Rust syntax highlighting, Explorer, and live Cargo run output"
+            class="workbench-img"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">ENGINEERED FOR RUST</span>
+          <h2>Everything you need in one cohesive Rust workbench.</h2>
+          <p>
+            No electron bloat or manual PATH wrestling. FerroIDE wires every essential Rust workflow into a single fast executable.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="card">
+            <div class="card-icon">LSP</div>
+            <h3>Smart Editor &amp; rust-analyzer</h3>
+            <p>
+              Locally bundled Monaco Editor with completions, hover types, go-to-definition (<code>F12</code>),
+              find references, cross-file rename (<code>F2</code>), quick fixes (<code>Ctrl+.</code>), inlay hints,
+              inline Error Lens, and optional Vim mode.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">EXE</div>
+            <h3>One-Click .exe Export</h3>
+            <p>
+              Compile your Rust binary target in <code>--release</code> mode and download the compiled
+              <code>.exe</code> straight from the IDE toolbar or Cargo sidebar — alongside standalone distribution of
+              <code>ferro-ide.exe</code> itself.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">MSVC</div>
+            <h3>Auto-Detected Windows Linker</h3>
+            <p>
+              Built-in <code>vcvars64.bat</code> detection automatically locates Visual Studio's
+              <code>link.exe</code> and Windows SDK libraries so Cargo, build scripts, and terminals link cleanly out
+              of the box.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">CRG</div>
+            <h3>Complete Cargo &amp; Crate Suite</h3>
+            <p>
+              Run, Build, Check, Clippy, Test Explorer (with per-test re-runs), <code>rustfmt</code>,
+              <code>cargo bench</code>, <code>miri</code>, <code>cargo add/remove/update</code>, custom
+              <code>RUSTFLAGS</code>, and built-in <code>cargo doc</code> preview.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">MAC</div>
+            <h3>Macro Expansion &amp; Dep Graph</h3>
+            <p>
+              Expand declarative and procedural macros under your cursor via <code>rust-analyzer/expandMacro</code>,
+              inspect visual SVG crate dependency graphs, and read <code>rustc --explain</code> guides inline.
+            </p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon">PTY</div>
+            <h3>ConPTY Terminal &amp; Git Diff</h3>
+            <p>
+              Multi-tab interactive PowerShell and CMD terminal powered by <code>portable-pty</code> &amp;
+              <code>xterm.js</code>, plus Git status, staging, commits, and Monaco side-by-side Diff view.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Workbench Inspector -->
+    <section id="playground" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">INTERACTIVE TOUR</span>
+          <h2>Inspect FerroIDE workflows live on the page.</h2>
+          <p>Switch tabs below to explore how FerroIDE handles inlay hints, Cargo runs, macro expansion, and dependency graphs.</p>
+        </div>
+
+        <div class="demo-shell">
+          <div class="demo-tabs" role="tablist">
+            <button class="demo-tab active" type="button" data-demo="lsp">Smart Editor &amp; Inlay Hints</button>
+            <button class="demo-tab" type="button" data-demo="cargo">Cargo Run &amp; .exe Export</button>
+            <button class="demo-tab" type="button" data-demo="macro">Macro Expansion</button>
+            <button class="demo-tab" type="button" data-demo="graph">Crate Dependency Graph</button>
+          </div>
+
+          <div class="demo-stage">
+            <!-- Panel 1: LSP -->
+            <div class="demo-panel active" id="panel-lsp">
+              <div class="demo-toolbar">
+                <span class="mono">crates/ferro_app/src/main.rs</span>
+                <label class="toggle-chip">
+                  <input type="checkbox" id="toggleInlay" checked />
+                  <span>Show Inlay Type Hints</span>
+                </label>
+              </div>
+              <pre class="code-view mono"><code><span class="kw">use</span> ferro_core::{<span class="ty">LatencyMs</span>, <span class="ty">ThroughputRps</span>, summarize};
+
+<span class="kw">fn</span> <span class="fn">main</span>() {
+    <span class="kw">let</span> latency_samples<span class="inlay">: [f64; 8]</span> = [<span class="num">8.4</span>, <span class="num">11.2</span>, <span class="num">9.7</span>, <span class="num">24.8</span>, <span class="num">13.1</span>, <span class="num">10.5</span>, <span class="num">16.9</span>, <span class="num">12.0</span>];
+    <span class="kw">let</span> throughput<span class="inlay">: ThroughputRps</span> = <span class="ty">ThroughputRps</span>::new(<span class="inlay">value: </span><span class="num">2840.75</span>);
+
+    <span class="kw">match</span> summarize(<span class="inlay">samples: </span>&amp;latency_samples) {
+        <span class="ty">Ok</span>(stats<span class="inlay">: SummaryStats</span>) =&gt; {
+            <span class="kw">let</span> mean<span class="inlay">: LatencyMs</span> = <span class="ty">LatencyMs</span>::new(stats.mean);
+            println!(<span class="str">"Mean latency: {mean} | Throughput: {throughput}"</span>);
+        }
+        <span class="ty">Err</span>(err<span class="inlay">: MetricError</span>) =&gt; eprintln!(<span class="str">"Error: {err}"</span>),
+    }
+}</code></pre>
+            </div>
+
+            <!-- Panel 2: Cargo & Export -->
+            <div class="demo-panel" id="panel-cargo">
+              <div class="demo-toolbar">
+                <div class="demo-btn-group">
+                  <button class="btn btn-run btn-sm" type="button" data-sim="run">Run</button>
+                  <button class="btn btn-outline btn-sm" type="button" data-sim="test">Test (4)</button>
+                  <button class="btn btn-primary btn-sm" type="button" data-sim="exe">Export .exe</button>
+                </div>
+                <span class="mono" style="color: var(--text-muted)">Click an action to simulate Cargo output</span>
+              </div>
+              <pre class="code-view mono" id="cargoSimOut"></pre>
+            </div>
+
+            <!-- Panel 3: Macro Expansion -->
+            <div class="demo-panel" id="panel-macro">
+              <div class="macro-split">
+                <div>
+                  <div class="macro-label mono">Source Macro Invocation</div>
+                  <pre class="code-view mono"><code><span class="fn">define_metric!</span>(
+    <span class="ty">LatencyMs</span>,
+    <span class="str">"ms"</span>,
+    <span class="str">"Request processing latency in milliseconds."</span>
+);</code></pre>
+                </div>
+                <div>
+                  <div class="macro-label mono">rust-analyzer/expandMacro Output</div>
+                  <pre class="code-view mono"><code><span class="attr">#[doc = "Request processing latency in milliseconds."]</span>
+<span class="attr">#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]</span>
+<span class="kw">pub struct</span> <span class="ty">LatencyMs</span>(<span class="kw">pub</span> <span class="ty">f64</span>);
+
+<span class="kw">impl</span> <span class="ty">LatencyMs</span> {
+    <span class="kw">pub const fn</span> <span class="fn">new</span>(value: <span class="ty">f64</span>) -&gt; <span class="ty">Self</span> { <span class="ty">Self</span>(value) }
+    <span class="kw">pub const fn</span> <span class="fn">unit</span>() -&gt; &amp;<span class="str">'static</span> <span class="ty">str</span> { <span class="str">"ms"</span> }
+}</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Dependency Graph -->
+            <div class="demo-panel" id="panel-graph">
+              <div class="demo-toolbar">
+                <span class="mono">Visual Crate Graph • sample-workspace</span>
+                <span class="pill">cargo metadata + cargo tree</span>
+              </div>
+              <div class="graph-preview">
+                <svg viewBox="0 0 640 160" width="100%" height="150" aria-label="Sample crate dependency graph">
+                  <defs>
+                    <marker id="web-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                      <polygon points="0 0, 8 4, 0 8" fill="#e47843"></polygon>
+                    </marker>
+                  </defs>
+                  <path d="M 210 80 C 260 80, 290 80, 345 80" fill="none" stroke="#e47843" stroke-width="2.2" marker-end="url(#web-arrow)" />
+                  <g transform="translate(40, 50)">
+                    <rect width="170" height="60" rx="10" fill="rgba(228, 120, 67, 0.14)" stroke="#e47843" stroke-width="1.5" />
+                    <text x="16" y="28" fill="currentColor" font-family="Inter, sans-serif" font-size="14" font-weight="700">ferro_app</text>
+                    <text x="16" y="47" fill="#8a94a6" font-family="JetBrains Mono, monospace" font-size="11">v0.1.0 • bin crate</text>
+                  </g>
+                  <g transform="translate(352, 50)">
+                    <rect width="170" height="60" rx="10" fill="rgba(88, 166, 255, 0.12)" stroke="#58a6ff" stroke-width="1.5" />
+                    <text x="16" y="28" fill="currentColor" font-family="Inter, sans-serif" font-size="14" font-weight="700">ferro_core</text>
+                    <text x="16" y="47" fill="#8a94a6" font-family="JetBrains Mono, monospace" font-size="11">v0.1.0 • lib crate</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">ARCHITECTURE</span>
+          <h2>Single binary server. Real-time WebSocket bridges.</h2>
+          <p>
+            The compiled <code>ferro-ide.exe</code> binary embeds the entire Monaco frontend bundle and orchestrates
+            native language servers, compilers, and PTY shells locally on <code>127.0.0.1</code>.
+          </p>
+        </div>
+
+        <div class="arch-diagram">
+          <div class="arch-node">
+            <span class="arch-tag">FRONTEND</span>
+            <strong>Monaco + React UI</strong>
+            <p>Embedded in <code>ferro-ide.exe</code> via <code>build.rs</code>. Zero external runtime needed.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">&#8596;</div>
+          <div class="arch-node arch-node-core">
+            <span class="arch-tag">RUST SERVER</span>
+            <strong>Axum + Tokio</strong>
+            <p>REST APIs + <code>/ws/lsp</code>, <code>/ws/cargo</code>, and <code>/ws/terminal</code> streams.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">&#8596;</div>
+          <div class="arch-node">
+            <span class="arch-tag">TOOLCHAIN</span>
+            <strong>rust-analyzer · Cargo · ConPTY</strong>
+            <p>Injected automatically with Visual Studio <code>vcvars64.bat</code> MSVC environment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compiler & Toolchain Transparency -->
+    <section id="toolchain" class="section section-alt">
+      <div class="container toolchain-box">
+        <div>
+          <span class="eyebrow">TOOLCHAIN INTEGRATION</span>
+          <h2>How FerroIDE works with your Rust compiler.</h2>
+          <p>
+            FerroIDE uses your system's official <strong>rustup</strong> toolchain (<code>rustc</code>,
+            <code>cargo</code>, <code>rust-analyzer</code>, <code>clippy</code>, <code>rustfmt</code>) instead of
+            shipping an outdated bundled compiler. On Windows, FerroIDE automatically bridges Visual Studio's MSVC
+            linker so builds succeed without extra shell setup.
+          </p>
+        </div>
+        <div class="code-copy-box">
+          <div class="copy-head">
+            <span class="mono">Recommended rustup components</span>
+            <button class="copy-btn" type="button" data-copy="rustup component add rust-analyzer clippy rustfmt">Copy</button>
+          </div>
+          <pre class="mono"><code>rustup component add rust-analyzer clippy rustfmt</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Quick Start -->
+    <section id="download" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">GET FERROIDE</span>
+          <h2>Download the standalone .exe or build from source.</h2>
+        </div>
+
+        <div class="download-grid">
+          <div class="download-card download-card-featured">
+            <div class="pill pill-accent">Recommended • Windows x64</div>
+            <h3>Standalone Executable</h3>
+            <p>
+              Download <code>ferro-ide.exe</code> (~17.86 MB) with the full Monaco UI embedded. Double-click to start
+              the local IDE server and open your browser immediately.
+            </p>
+            <div class="download-actions">
+              <a
+                class="btn btn-primary btn-lg"
+                href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+              >
+                Download ferro-ide.exe (v0.1.0)
+              </a>
+              <a
+                class="btn btn-outline"
+                href="https://github.com/Rao236/ferro-ide/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                All GitHub Releases
+              </a>
+            </div>
+          </div>
+
+          <div class="download-card">
+            <div class="pill">Open Source • MIT</div>
+            <h3>Build from Source</h3>
+            <p>Clone from GitHub, bundle the React + Monaco frontend, and compile the Rust release binary locally.</p>
+            <div class="code-copy-box">
+              <div class="copy-head">
+                <span class="mono">PowerShell</span>
+                <button
+                  class="copy-btn"
+                  type="button"
+                  data-copy="git clone https://github.com/Rao236/ferro-ide.git&#10;cd ferro-ide&#10;npm.cmd --prefix frontend install&#10;npm.cmd --prefix frontend run build&#10;cargo build --release&#10;.\launch-ferro-ide.ps1"
+                >
+                  Copy
+                </button>
+              </div>
+              <pre class="mono"><code>git clone https://github.com/Rao236/ferro-ide.git
+cd ferro-ide
+npm.cmd --prefix frontend install
+npm.cmd --prefix frontend run build
+cargo build --release
+.\launch-ferro-ide.ps1</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo.png" alt="FerroIDE" width="28" height="28" style="border-radius: 6px" />
+        <div>
+          <strong>FerroIDE</strong>
+          <div style="font-size: 12px; color: var(--text-muted)">
+            Hosted at <span class="mono">ferroide.conectout.com</span> · A <a href="https://conectout.com" target="_blank" rel="noopener noreferrer">CONECTOUT</a> developer tool
+          </div>
+        </div>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Rao236/ferro-ide" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/Rao236/ferro-ide/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/Rao236/ferro-ide/blob/main/README.md" target="_blank" rel="noopener noreferrer">Documentation</a>
+        <a href="https://conectout.com" target="_blank" rel="noopener noreferrer">CONECTOUT</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
