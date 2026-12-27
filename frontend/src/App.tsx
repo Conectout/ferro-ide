@@ -950,7 +950,11 @@ export default function App() {
       <header className="topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
           <div className="brand">
-            <div className="brand-badge">Fe</div>
+            <img
+              src="/favicon.png"
+              alt="FerroIDE"
+              style={{ width: 24, height: 24, borderRadius: 6, objectFit: "cover" }}
+            />
             <span>FerroIDE</span>
           </div>
           <button
@@ -1683,7 +1687,11 @@ export default function App() {
                   color: "var(--text-muted)",
                 }}
               >
-                <div className="brand-badge" style={{ width: 48, height: 48, fontSize: 20 }}>Fe</div>
+                <img
+                  src="/favicon.png"
+                  alt="FerroIDE"
+                  style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover" }}
+                />
                 <div style={{ fontSize: 16, fontWeight: 600, color: "var(--text)" }}>
                   FerroIDE — Professional Rust Workbench
                 </div>
