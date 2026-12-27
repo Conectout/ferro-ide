@@ -125,10 +125,13 @@
       if (!rel || !rel.tag_name) return;
       const pill = document.getElementById("releasePill");
       if (pill) {
-        pill.textContent = rel.tag_name + " • Windows x64 Standalone";
+        pill.textContent = rel.tag_name + " • Native WebView2 Desktop";
       }
       const exeAsset = Array.isArray(rel.assets)
         ? rel.assets.find(function (a) {
+            return a.name === "FerroIDE-Setup.exe";
+          }) ||
+          rel.assets.find(function (a) {
             return a.name && a.name.endsWith(".exe");
           })
         : null;

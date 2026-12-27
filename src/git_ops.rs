@@ -1,4 +1,5 @@
 use crate::fs_ops::resolve_in_workspace;
+use crate::msvc_env;
 use crate::state::AppState;
 use axum::{
     extract::{Query, State},
@@ -60,20 +61,24 @@ pub async fn git_status(State(state): State<AppState>) -> Json<GitStatusResponse
                 changes: Vec::new(),
             };
         }
-        let branch_out = Command::new("git")
+        let mut branch_cmd = Command::new("git");
+        branch_cmd
             .args(["rev-parse", "--abbrev-ref", "HEAD"])
-            .current_dir(&root)
-            .output();
+            .current_dir(&root);
+        msvc_env::hide_console_std(&mut branch_cmd);
+        let branch_out = branch_cmd.output();
         let branch = branch_out
             .ok()
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
             .unwrap_or_else(|| "HEAD".to_string());
 
-        let status_out = Command::new("git")
+        let mut status_cmd = Command::new("git");
+        status_cmd
             .args(["status", "--porcelain=v1"])
-            .current_dir(&root)
-            .output();
+            .current_dir(&root);
+        msvc_env::hide_console_std(&mut status_cmd);
+        let status_out = status_cmd.output();
         let mut changes = Vec::new();
         if let Ok(out) = status_out {
             let text = String::from_utf8_lossy(&out.stdout);
@@ -126,10 +131,12 @@ pub async fn git_diff(
     let rel_clone = rel.clone();
 
     let (original, modified) = tokio::task::spawn_blocking(move || {
-        let head_out = Command::new("git")
+        let mut head_cmd = Command::new("git");
+        head_cmd
             .args(["show", &format!("HEAD:{rel_clone}")])
-            .current_dir(&root)
-            .output();
+            .current_dir(&root);
+        msvc_env::hide_console_std(&mut head_cmd);
+        let head_out = head_cmd.output();
         let original = head_out
             .ok()
             .filter(|o| o.status.success())
@@ -154,9 +161,10 @@ pub async fn git_stage(
 ) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
     let root = state.get_workspace().await;
     let rel = body.path.replace('\\', "/");
-    let out = Command::new("git")
-        .args(["add", "--", &rel])
-        .current_dir(&root)
+    let mut cmd = Command::new("git");
+    cmd.args(["add", "--", &rel]).current_dir(&root);
+    msvc_env::hide_console_std(&mut cmd);
+    let out = cmd
         .output()
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     if !out.status.success() {
@@ -174,9 +182,10 @@ pub async fn git_unstage(
 ) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
     let root = state.get_workspace().await;
     let rel = body.path.replace('\\', "/");
-    let out = Command::new("git")
-        .args(["restore", "--staged", "--", &rel])
-        .current_dir(&root)
+    let mut cmd = Command::new("git");
+    cmd.args(["restore", "--staged", "--", &rel]).current_dir(&root);
+    msvc_env::hide_console_std(&mut cmd);
+    let out = cmd
         .output()
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     if !out.status.success() {
@@ -197,9 +206,10 @@ pub async fn git_commit(
     if msg.is_empty() {
         return Err((StatusCode::BAD_REQUEST, "Commit message cannot be empty".to_string()));
     }
-    let out = Command::new("git")
-        .args(["commit", "-m", &msg])
-        .current_dir(&root)
+    let mut cmd = Command::new("git");
+    cmd.args(["commit", "-m", &msg]).current_dir(&root);
+    msvc_env::hide_console_std(&mut cmd);
+    let out = cmd
         .output()
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     if !out.status.success() {
@@ -216,9 +226,10 @@ pub async fn git_commit(
 
 pub async fn git_init(State(state): State<AppState>) -> Result<Json<serde_json::Value>, (StatusCode, String)> {
     let root = state.get_workspace().await;
-    let out = Command::new("git")
-        .args(["init"])
-        .current_dir(&root)
+    let mut cmd = Command::new("git");
+    cmd.args(["init"]).current_dir(&root);
+    msvc_env::hide_console_std(&mut cmd);
+    let out = cmd
         .output()
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     if !out.status.success() {

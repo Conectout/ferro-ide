@@ -513,9 +513,10 @@ pub async fn stop_cargo(State(state): State<AppState>) -> Json<serde_json::Value
     if let Some(pid) = pid_opt {
         #[cfg(windows)]
         {
-            let _ = Command::new("taskkill")
-                .args(["/PID", &pid.to_string(), "/T", "/F"])
-                .output();
+            let mut cmd = Command::new("taskkill");
+            cmd.args(["/PID", &pid.to_string(), "/T", "/F"]);
+            msvc_env::hide_console_std(&mut cmd);
+            let _ = cmd.output();
         }
         #[cfg(not(windows))]
         {
@@ -583,6 +584,7 @@ pub async fn fmt_code(
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        msvc_env::hide_console_std(&mut cmd);
         let mut child = cmd.spawn().map_err(|e| e.to_string())?;
         if let Some(mut stdin) = child.stdin.take() {
             stdin.write_all(content.as_bytes()).map_err(|e| e.to_string())?;
@@ -611,7 +613,10 @@ pub async fn explain_error(
         return Err((StatusCode::BAD_REQUEST, "Missing error code".to_string()));
     }
     let out = tokio::task::spawn_blocking(move || {
-        Command::new("rustc").args(["--explain", &code]).output()
+        let mut cmd = Command::new("rustc");
+        cmd.args(["--explain", &code]);
+        msvc_env::hide_console_std(&mut cmd);
+        cmd.output()
     })
     .await
     .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?

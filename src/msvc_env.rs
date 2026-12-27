@@ -82,7 +82,10 @@ pub fn get_msvc_env() -> &'static HashMap<String, String> {
             let probe_bat = std::env::temp_dir().join("ferro_ide_vcvars_probe.cmd");
             let bat_body = format!("@echo off\r\ncall \"{}\" >nul\r\nset\r\n", vcvars.display());
             if std::fs::write(&probe_bat, bat_body).is_ok() {
-                if let Ok(output) = Command::new("cmd").args(["/d", "/c"]).arg(&probe_bat).output() {
+                let mut probe_cmd = Command::new("cmd");
+                probe_cmd.args(["/d", "/c"]).arg(&probe_bat);
+                hide_console_std(&mut probe_cmd);
+                if let Ok(output) = probe_cmd.output() {
                     let _ = std::fs::remove_file(&probe_bat);
                     if output.status.success() {
                         let stdout = String::from_utf8_lossy(&output.stdout);
@@ -112,7 +115,25 @@ pub fn get_msvc_env() -> &'static HashMap<String, String> {
     })
 }
 
+pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+pub fn hide_console_std(cmd: &mut Command) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+}
+
+pub fn hide_console_tokio(cmd: &mut tokio::process::Command) {
+    #[cfg(windows)]
+    {
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+}
+
 pub fn apply_env_std(cmd: &mut Command, custom_rustflags: Option<&str>) {
+    hide_console_std(cmd);
     for (k, v) in get_msvc_env() {
         cmd.env(k, v);
     }
@@ -125,6 +146,7 @@ pub fn apply_env_std(cmd: &mut Command, custom_rustflags: Option<&str>) {
 }
 
 pub fn apply_env_tokio(cmd: &mut tokio::process::Command, custom_rustflags: Option<&str>) {
+    hide_console_tokio(cmd);
     for (k, v) in get_msvc_env() {
         cmd.env(k, v);
     }

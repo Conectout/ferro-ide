@@ -49,4 +49,19 @@ fn main() {
     code.push_str("        _ => None,\n    }\n}\n");
 
     fs::write(dest, code).expect("Failed to write embedded_dist.rs");
+
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
+        let icon_path = manifest_dir.join("assets").join("ferroide.ico");
+        println!("cargo:rerun-if-changed={}", icon_path.display());
+        let mut res = winresource::WindowsResource::new();
+        res.set_icon(&icon_path.to_string_lossy())
+            .set("ProductName", "FerroIDE")
+            .set("FileDescription", "FerroIDE — Professional Rust IDE")
+            .set("CompanyName", "CONECTOUT")
+            .set("LegalCopyright", "Copyright (c) 2026 CONECTOUT")
+            .set("OriginalFilename", "ferro-ide.exe")
+            .set_version_info(winresource::VersionInfo::FILEVERSION, 0x0000_0002_0000_0000)
+            .set_version_info(winresource::VersionInfo::PRODUCTVERSION, 0x0000_0002_0000_0000);
+        res.compile().expect("Failed to compile Windows resources");
+    }
 }

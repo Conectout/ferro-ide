@@ -36,9 +36,9 @@
       "name": "FerroIDE",
       "operatingSystem": "Windows 10, Windows 11",
       "applicationCategory": "DeveloperApplication",
-      "softwareVersion": "0.1.0",
+      "softwareVersion": "0.2.0",
       "url": "https://ferroide.conectout.com/",
-      "downloadUrl": "https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe",
+      "downloadUrl": "https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe",
       "publisher": {
         "@type": "Organization",
         "name": "CONECTOUT",
@@ -95,9 +95,9 @@
         </a>
         <a
           class="btn btn-primary"
-          href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+          href="https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe"
         >
-          Download .exe
+          Install .exe
         </a>
         <button id="mobileMenuBtn" class="menu-btn" type="button" aria-label="Toggle menu">
           <span></span><span></span><span></span>
@@ -120,62 +120,60 @@
       <div class="container hero-inner">
         <div class="hero-pills">
           <span class="pill pill-accent">Rust 2024 Edition</span>
-          <span class="pill" id="releasePill">v0.1.0 • Windows x64 Standalone</span>
+          <span class="pill" id="releasePill">v0.2.0 • Native WebView2 Desktop</span>
           <span class="pill">By CONECTOUT</span>
         </div>
 
         <h1 class="hero-title">
           A Professional Rust IDE.<br />
-          <span class="gradient-text">Built in Rust. Ready in One Click.</span>
+          <span class="gradient-text">Native Window. Desktop Ready.</span>
         </h1>
 
         <p class="hero-lead">
           FerroIDE pairs a high-speed <strong>Axum + Tokio</strong> Rust backend with a locally bundled
-          <strong>Monaco Editor</strong>, full <strong>rust-analyzer LSP</strong>, native Windows
-          <strong>ConPTY terminal</strong>, automatic Visual Studio <strong>MSVC linker detection</strong>,
-          and direct <strong>.exe release export</strong> — packaged into a single standalone executable.
+          <strong>Monaco Editor</strong> inside its <strong>own native WebView2 window</strong> (not Chrome),
+          full <strong>rust-analyzer LSP</strong>, Windows <strong>ConPTY terminal</strong>, automatic Visual Studio
+          <strong>MSVC linker detection</strong>, and direct <strong>.exe release export</strong>.
         </p>
 
         <div class="hero-cta">
           <a
             class="btn btn-primary btn-lg"
-            href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+            href="https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
               <polyline points="7 10 12 15 17 10"></polyline>
               <line x1="12" y1="15" x2="12" y2="3"></line>
             </svg>
-            Download ferro-ide.exe
-            <span class="btn-meta" id="exeSizeLabel">17.86 MB</span>
-          </a>
-
-          <a class="btn btn-outline btn-lg" href="#playground">
-            Explore Interactive Demo
+            Download FerroIDE-Setup.exe
+            <span class="btn-meta" id="exeSizeLabel">20.2 MB</span>
           </a>
 
           <a
-            class="btn btn-ghost btn-lg"
-            href="https://github.com/Rao236/ferro-ide"
-            target="_blank"
-            rel="noopener noreferrer"
+            class="btn btn-outline btn-lg"
+            href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
           >
-            Star on GitHub
+            Portable ferro-ide.exe
+          </a>
+
+          <a class="btn btn-ghost btn-lg" href="#playground">
+            Explore Demo
           </a>
         </div>
 
         <div class="hero-stats">
           <div class="stat-item">
-            <strong>17.86 MB</strong>
-            <span>Single-File Standalone .exe</span>
+            <strong>Native Window</strong>
+            <span>Dedicated WebView2 App</span>
+          </div>
+          <div class="stat-item">
+            <strong>Desktop Shortcut</strong>
+            <span>1-Click Windows Installer</span>
           </div>
           <div class="stat-item">
             <strong>Full LSP</strong>
             <span>rust-analyzer + Inlay Hints</span>
-          </div>
-          <div class="stat-item">
-            <strong>5 Themes</strong>
-            <span>Dark Pro, Rustacean, Zed &amp; More</span>
           </div>
           <div class="stat-item">
             <strong>Zero Config</strong>
@@ -452,25 +450,23 @@
         <div class="download-grid">
           <div class="download-card download-card-featured">
             <div class="pill pill-accent">Recommended • Windows x64</div>
-            <h3>Standalone Executable</h3>
+            <h3>Windows Installer &amp; Standalone .exe</h3>
             <p>
-              Download <code>ferro-ide.exe</code> (~17.86 MB) with the full Monaco UI embedded. Double-click to start
-              the local IDE server and open your browser immediately.
+              Run <code>FerroIDE-Setup.exe</code> (~20.2 MB) to install FerroIDE, create your Desktop &amp; Start
+              Menu shortcuts, and launch in its own native desktop window — or grab portable <code>ferro-ide.exe</code>.
             </p>
             <div class="download-actions">
               <a
                 class="btn btn-primary btn-lg"
-                href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
+                href="https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe"
               >
-                Download ferro-ide.exe (v0.1.0)
+                Download FerroIDE-Setup.exe (v0.2.0)
               </a>
               <a
                 class="btn btn-outline"
-                href="https://github.com/Rao236/ferro-ide/releases"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe"
               >
-                All GitHub Releases
+                Portable ferro-ide.exe
               </a>
             </div>
           </div>
