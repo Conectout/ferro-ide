@@ -155,8 +155,12 @@ export const NewProjectModal: React.FC<{
 
   useEffect(() => {
     if (open) {
-      setParentDir(defaultParent);
       setErr("");
+      if (defaultParent) {
+        setParentDir(defaultParent);
+      } else {
+        api.browseDirs().then((res) => setParentDir(res.current)).catch(() => {});
+      }
     }
   }, [open, defaultParent]);
 

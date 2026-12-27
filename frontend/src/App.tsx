@@ -2007,9 +2007,7 @@ export default function App() {
       <NewProjectModal
         open={newProjModal}
         defaultParent={
-          workspace?.path
-            ? workspace.path.replace(/[\\/][^\\/]+$/, "")
-            : "C:\\Users\\raopa\\.gemini\\antigravity\\scratch"
+          workspace?.path ? workspace.path.replace(/[\\/][^\\/]+$/, "") : ""
         }
         onClose={() => setNewProjModal(false)}
         onCreated={async (body) => {

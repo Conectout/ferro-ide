@@ -73,16 +73,14 @@ fn resolve_initial_workspace(args: &[String], settings: &IdeSettings) -> PathBuf
         }
     }
 
-    if let Some(home) = dirs::home_dir() {
-        let scratch_sample = home
-            .join(".gemini")
-            .join("antigravity")
-            .join("scratch")
-            .join("ferro-ide")
-            .join("sample-workspace");
-        if scratch_sample.exists() && scratch_sample.is_dir() {
-            return scratch_sample;
+    if let Some(local) = dirs::data_local_dir() {
+        let installed_sample = local.join("Programs").join("FerroIDE").join("sample-workspace");
+        if installed_sample.exists() && installed_sample.is_dir() {
+            return installed_sample;
         }
+    }
+
+    if let Some(home) = dirs::home_dir() {
         return home;
     }
 

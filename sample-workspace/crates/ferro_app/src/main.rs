@@ -29,9 +29,6 @@ mod tests {
     #[test]
     fn rejects_nan_samples() {
         let err = summarize(&[1.0, f64::NAN, 3.0]).unwrap_err();
-        assert_eq!(
-            err.to_string(),
-            "sample at index 1 is NaN or infinite"
-        );
+        assert_eq!(err.to_string(), "sample at index 1 is NaN or infinite");
     }
 }

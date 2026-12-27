@@ -492,15 +492,21 @@ pub async fn browse_dirs(
     dirs.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
 
     let mut shortcuts = Vec::new();
+    if let Some(docs) = dirs::document_dir() {
+        shortcuts.push(DirEntryItem {
+            name: "Documents".to_string(),
+            path: docs.to_string_lossy().to_string(),
+            is_cargo: false,
+        });
+    }
+    if let Some(desk) = dirs::desktop_dir() {
+        shortcuts.push(DirEntryItem {
+            name: "Desktop".to_string(),
+            path: desk.to_string_lossy().to_string(),
+            is_cargo: false,
+        });
+    }
     if let Some(home) = dirs::home_dir() {
-        let scratch = home.join(".gemini").join("antigravity").join("scratch");
-        if scratch.exists() {
-            shortcuts.push(DirEntryItem {
-                name: "Antigravity Scratch".to_string(),
-                path: scratch.to_string_lossy().to_string(),
-                is_cargo: false,
-            });
-        }
         shortcuts.push(DirEntryItem {
             name: "Home Directory".to_string(),
             path: home.to_string_lossy().to_string(),
