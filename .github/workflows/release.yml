@@ -1,0 +1,65 @@
+name: Build & Publish FerroIDE Windows Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build frontend bundle
+        shell: pwsh
+        run: |
+          npm.cmd --prefix frontend ci
+          npm.cmd --prefix frontend run build
+
+      - name: Build ferro-ide.exe (release)
+        run: cargo build --release
+
+      - name: Build FerroIDE-Setup.exe (release)
+        run: cargo build --release --manifest-path installer/Cargo.toml
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag" -and $env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { "v0.2.0" }
+          $notes = @"
+          ### FerroIDE $tag — Native Desktop Window & Windows Installer
+          - **Dedicated Native Desktop Window:** Opens in its own Windows WebView2 window instead of Chrome.
+          - **Windows Installer (`FerroIDE-Setup.exe`):** Installs to `%LOCALAPPDATA%\Programs\FerroIDE`, creates Desktop & Start Menu shortcuts, and launches FerroIDE automatically.
+          - **Portable Binary (`ferro-ide.exe`):** Standalone single-file executable with the Monaco workbench UI embedded.
+          "@
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag `
+              "installer\target\release\FerroIDE-Setup.exe" `
+              "target\release\ferro-ide.exe" `
+              "assets\CONECTOUT-Publisher.cer" `
+              --clobber
+          } else {
+            gh release create $tag `
+              "installer\target\release\FerroIDE-Setup.exe" `
+              "target\release\ferro-ide.exe" `
+              "assets\CONECTOUT-Publisher.cer" `
+              --title "FerroIDE $tag — Native Desktop Window & Installer" `
+              --notes $notes
+          }
