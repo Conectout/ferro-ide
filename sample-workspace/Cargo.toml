@@ -1,0 +1,12 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ferro_core",
+    "crates/ferro_app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["FerroIDE User"]
+license = "MIT"

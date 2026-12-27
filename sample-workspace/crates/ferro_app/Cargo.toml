@@ -1,0 +1,10 @@
+[package]
+name = "ferro_app"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Sample CLI application demonstrating workspace cross-crate tooling in FerroIDE"
+
+[dependencies]
+ferro_core = { path = "../ferro_core" }

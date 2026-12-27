@@ -1,0 +1,19 @@
+[package]
+name = "ferro-ide"
+version = "0.1.0"
+edition = "2024"
+description = "FerroIDE — Professional Rust IDE Server with rust-analyzer LSP, Cargo runner, and ConPTY terminal"
+
+[dependencies]
+axum = { version = "0.7", features = ["ws"] }
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.5", features = ["fs", "cors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+toml_edit = "0.22"
+portable-pty = "0.8"
+ignore = "0.4"
+futures = "0.3"
+dirs = "5"
+open = "5"

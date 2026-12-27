@@ -1,0 +1,9 @@
+[package]
+name = "ferro_core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+description = "Core analytics & telemetry engine for the FerroIDE sample workspace"
+
+[dependencies]
