@@ -105,10 +105,10 @@ flowchart LR
 2. Run `FerroIDE-Setup.exe` — it installs to `%LOCALAPPDATA%\Programs\FerroIDE`, creates a **Desktop shortcut (`FerroIDE`)** and Start Menu shortcut, and launches FerroIDE in its **own native desktop window** (WebView2).
 3. Make sure your system has Rust installed (`rustup component add rust-analyzer clippy rustfmt`).
 
-#### Note on Windows Defender SmartScreen
-Both `FerroIDE-Setup.exe` and `ferro-ide.exe` embed Windows PE metadata (`CompanyName: CONECTOUT`) and a SHA-256 Authenticode signature (`assets/CONECTOUT-Publisher.cer`). Because it is currently signed with a self-signed certificate rather than a paid CA-issued certificate (e.g. Microsoft Trusted Signing / DigiCert / Sectigo), Windows SmartScreen may still show *"Windows protected your PC"* on first download from the internet:
+#### Note on Windows Defender SmartScreen & Code Signing
+This open-source (MIT) project applies for free code signing provided by [SignPath.io](https://signpath.io/) with certificates by the [SignPath Foundation](https://signpath.org/). Until signed builds are active on releases, Windows SmartScreen may still show *"Windows protected your PC"* on first download from GitHub:
 - On your own PC, click **More info → Run anyway** (or run `Unblock-File .\FerroIDE-Setup.exe` in PowerShell, or import `assets/CONECTOUT-Publisher.cer` into your Trusted Root/Publishers store).
-- For zero-prompt public downloads across arbitrary Windows machines, sign the release binaries with a publicly trusted Code Signing certificate.
+- Alternatively, install directly from source with Cargo (`cargo install --git https://github.com/Conectout/ferro-ide`).
 
 ### Option B: Build from Source
 

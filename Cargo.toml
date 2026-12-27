@@ -1,8 +1,11 @@
 [package]
 name = "ferro-ide"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "FerroIDE — Professional Rust IDE Server with rust-analyzer LSP, Cargo runner, and ConPTY terminal"
+license = "MIT"
+repository = "https://github.com/Conectout/ferro-ide"
+homepage = "https://ferroide.conectout.com"
+description = "FerroIDE — Professional Rust IDE with native WebView2 window, rust-analyzer LSP, Cargo runner, and ConPTY terminal"
 
 [dependencies]
 axum = { version = "0.7", features = ["ws"] }
