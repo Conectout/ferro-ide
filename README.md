@@ -12,6 +12,13 @@
 [![LSP](https://img.shields.io/badge/LSP-rust--analyzer-2d5f4c?style=for-the-badge)](https://rust-analyzer.github.io/)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20(ConPTY%20%2B%20MSVC)-1b2029?style=for-the-badge&logo=windows&logoColor=white)](#compiler--toolchain-integration)
 
+<br />
+
+[![Download ferro-ide.exe](https://img.shields.io/badge/Download-ferro--ide.exe%20(Windows%20x64)-238651?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe)
+[![View Releases](https://img.shields.io/badge/GitHub-Releases-1f242d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Rao236/ferro-ide/releases)
+
+> **Direct Standalone Download:** Grab [`ferro-ide.exe`](https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe) (self-contained with the full UI embedded) and double-click to launch immediately.
+
 </div>
 
 ---
@@ -48,7 +55,7 @@ You can inspect `rustc`, `cargo`, `rust-analyzer`, `clippy`, `rustfmt`, `miri`, 
 - **Optional Vim Keybindings** (`monaco-vim`) with live mode indicator in the status bar.
 
 ### Cargo Suite & Crate Manager
-- **One-Click Cargo Actions:** `Run` (`Ctrl+F5`), `Build` (`Ctrl+B`), `Check`, `Clippy`, `Test`, `Bench`, and `Miri` (`cargo +nightly miri test`) with real-time ANSI output and clickable `file:line:col` jump links.
+- **One-Click Cargo Actions:** `Run` (`Ctrl+F5`), `Build` (`Ctrl+B`), `Check`, `Clippy`, `Test`, `Bench`, `Miri` (`cargo +nightly miri test`), and **Download `.exe`** (compiles your Rust project in `--release` mode and downloads the `.exe` directly from the browser) with real-time ANSI output and clickable `file:line:col` jump links.
 - **Multi-Crate Workspace Controls:** Select target package (`-p`), binary target (`--bin`), profile (`Debug` / `Release`), target triple (`--target`), custom `RUSTFLAGS`, `--features`, `--all-features`, and CLI run arguments.
 - **Visual Crate Manager:** Add crates (`cargo add` with version/features/`--dev`), remove crates (`cargo remove`), update `Cargo.lock`, and build & preview crate documentation (`cargo doc --no-deps`) directly inside an IDE tab.
 - **Structured Test Explorer:** Parses `cargo test` results (`ok` / `FAILED` / `ignored`) with per-test re-run buttons.
@@ -92,7 +99,14 @@ flowchart LR
 
 ## Quick Start
 
-### Prerequisites
+### Option A: Direct `.exe` Download (Fastest)
+1. Download [`ferro-ide.exe`](https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe) from [GitHub Releases](https://github.com/Rao236/ferro-ide/releases).
+2. Double-click `ferro-ide.exe` — it bundles the entire UI internally and opens `http://127.0.0.1:4321` automatically.
+3. Make sure your system has Rust installed (`rustup component add rust-analyzer clippy rustfmt`).
+
+### Option B: Build from Source
+
+#### Prerequisites
 1. **Rust Toolchain** via [rustup.rs](https://rustup.rs/):
    ```powershell
    rustup component add rust-analyzer clippy rustfmt

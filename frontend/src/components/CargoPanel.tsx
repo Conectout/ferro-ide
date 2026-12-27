@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BookOpen, Package, Plus, RefreshCw, Trash2, Wrench } from "lucide-react";
+import { BookOpen, Download, Package, Plus, RefreshCw, Trash2, Wrench } from "lucide-react";
 import { api } from "../api";
 import type { DependenciesOverview, IdeSettings, WorkspaceInfo } from "../types";
 
@@ -13,6 +13,7 @@ interface CargoPanelProps {
   onRunAction: (action: string) => void;
   onOpenDepGraph: () => void;
   onOpenDocs: (url: string) => void;
+  onDownloadExe: () => void;
   onNotify: (msg: string) => void;
 }
 
@@ -26,6 +27,7 @@ export const CargoPanel: React.FC<CargoPanelProps> = ({
   onRunAction,
   onOpenDepGraph,
   onOpenDocs,
+  onDownloadExe,
   onNotify,
 }) => {
   const [crateName, setCrateName] = useState("");
@@ -323,6 +325,9 @@ export const CargoPanel: React.FC<CargoPanelProps> = ({
               <Wrench size={12} /> Miri Check
             </button>
           </div>
+          <button className="btn btn-primary" onClick={onDownloadExe} title="Build release binary and download .exe">
+            <Download size={12} /> Download Release .exe
+          </button>
         </div>
       </div>
     </div>

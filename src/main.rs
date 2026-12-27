@@ -7,18 +7,23 @@ mod settings;
 mod state;
 mod terminal;
 
+mod embedded {
+    include!(concat!(env!("OUT_DIR"), "/embedded_dist.rs"));
+}
+
 use axum::{
+    body::Body,
     extract::State,
-    http::StatusCode,
+    http::{header, StatusCode, Uri},
+    response::{IntoResponse, Response},
     routing::{delete, get, post},
     Json, Router,
 };
 use settings::{load_settings, save_settings, IdeSettings};
 use state::AppState;
 use std::net::SocketAddr;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tower_http::cors::CorsLayer;
-use tower_http::services::{ServeDir, ServeFile};
 
 fn resolve_initial_workspace(args: &[String], settings: &IdeSettings) -> PathBuf {
     for i in 0..args.len() {
@@ -57,24 +62,90 @@ fn resolve_initial_workspace(args: &[String], settings: &IdeSettings) -> PathBuf
     std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
 }
 
-fn resolve_frontend_dir() -> PathBuf {
+fn resolve_frontend_dir() -> Option<PathBuf> {
     if let Ok(cwd) = std::env::current_dir() {
         let d = cwd.join("frontend").join("dist");
-        if d.exists() {
-            return d;
+        if d.join("index.html").exists() {
+            return Some(d);
         }
     }
     if let Ok(exe) = std::env::current_exe() {
         let mut cur = exe.parent();
         while let Some(p) = cur {
             let d = p.join("frontend").join("dist");
-            if d.exists() {
-                return d;
+            if d.join("index.html").exists() {
+                return Some(d);
             }
             cur = p.parent();
         }
     }
-    PathBuf::from("frontend/dist")
+    None
+}
+
+fn mime_for_path(path: &str) -> &'static str {
+    let ext = Path::new(path)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("");
+    match ext {
+        "html" => "text/html; charset=utf-8",
+        "js" | "mjs" => "application/javascript; charset=utf-8",
+        "css" => "text/css; charset=utf-8",
+        "json" => "application/json",
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "svg" => "image/svg+xml",
+        "ttf" => "font/ttf",
+        "woff2" => "font/woff2",
+        "wasm" => "application/wasm",
+        _ => "application/octet-stream",
+    }
+}
+
+async fn serve_spa(uri: Uri) -> Response {
+    let raw = uri.path().trim_start_matches('/');
+    let rel = if raw.is_empty() { "index.html" } else { raw };
+
+    if !rel.contains("..") {
+        if let Some(disk_root) = resolve_frontend_dir() {
+            let full = disk_root.join(rel);
+            if full.is_file() {
+                if let Ok(bytes) = tokio::fs::read(&full).await {
+                    return Response::builder()
+                        .status(StatusCode::OK)
+                        .header(header::CONTENT_TYPE, mime_for_path(rel))
+                        .body(Body::from(bytes))
+                        .unwrap();
+                }
+            }
+        }
+        if let Some(bytes) = embedded::get_embedded_asset(rel) {
+            return Response::builder()
+                .status(StatusCode::OK)
+                .header(header::CONTENT_TYPE, mime_for_path(rel))
+                .body(Body::from(bytes))
+                .unwrap();
+        }
+    }
+
+    if let Some(disk_root) = resolve_frontend_dir() {
+        if let Ok(bytes) = tokio::fs::read(disk_root.join("index.html")).await {
+            return Response::builder()
+                .status(StatusCode::OK)
+                .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
+                .body(Body::from(bytes))
+                .unwrap();
+        }
+    }
+    if let Some(bytes) = embedded::get_embedded_asset("index.html") {
+        return Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "text/html; charset=utf-8")
+            .body(Body::from(bytes))
+            .unwrap();
+    }
+
+    (StatusCode::NOT_FOUND, "Frontend assets not found").into_response()
 }
 
 async fn get_toolchain() -> Json<msvc_env::ToolchainInfo> {
@@ -113,15 +184,19 @@ async fn update_settings(
 async fn main() {
     let args: Vec<String> = std::env::args().collect();
     let mut port: u16 = 4321;
-    let mut auto_open = false;
+    let mut explicit_port = false;
+    let mut auto_open = args.len() == 1;
 
     for i in 0..args.len() {
         if args[i] == "--port" {
             if let Some(p) = args.get(i + 1).and_then(|s| s.parse::<u16>().ok()) {
                 port = p;
+                explicit_port = true;
             }
         } else if args[i] == "--open" {
             auto_open = true;
+        } else if args[i] == "--no-open" {
+            auto_open = false;
         }
     }
 
@@ -134,9 +209,6 @@ async fn main() {
     tokio::task::spawn_blocking(|| {
         let _ = msvc_env::get_msvc_env();
     });
-
-    let frontend_dir = resolve_frontend_dir();
-    let index_html = frontend_dir.join("index.html");
 
     let api_router = Router::new()
         .route("/api/toolchain", get(get_toolchain))
@@ -159,6 +231,7 @@ async fn main() {
         .route("/api/cargo/remove", post(cargo_ops::remove_crate))
         .route("/api/cargo/update", post(cargo_ops::update_crates))
         .route("/api/cargo/doc", post(cargo_ops::build_docs))
+        .route("/api/cargo/download-exe", get(cargo_ops::download_exe))
         .route("/api/git/status", get(git_ops::git_status))
         .route("/api/git/diff", get(git_ops::git_diff))
         .route("/api/git/stage", post(git_ops::git_stage))
@@ -172,22 +245,39 @@ async fn main() {
         .layer(CorsLayer::permissive())
         .with_state(state);
 
-    let app = api_router.fallback_service(
-        ServeDir::new(&frontend_dir).not_found_service(ServeFile::new(index_html)),
+    let app = api_router.fallback(serve_spa);
+
+    let listener = if explicit_port {
+        let addr = SocketAddr::from(([127, 0, 0, 1], port));
+        tokio::net::TcpListener::bind(addr)
+            .await
+            .expect("Failed to bind FerroIDE port")
+    } else {
+        let mut bound = None;
+        for candidate in port..port.saturating_add(20) {
+            let addr = SocketAddr::from(([127, 0, 0, 1], candidate));
+            if let Ok(l) = tokio::net::TcpListener::bind(addr).await {
+                bound = Some(l);
+                break;
+            }
+        }
+        bound.expect("Failed to bind any FerroIDE port in range 4321..4340")
+    };
+
+    let bound_addr = listener.local_addr().expect("Failed to get local addr");
+    println!("FerroIDE listening at http://{bound_addr}");
+    println!("Active workspace: {}", initial_ws.display());
+    println!(
+        "Frontend source: {}",
+        resolve_frontend_dir()
+            .map(|p| p.display().to_string())
+            .unwrap_or_else(|| "Embedded standalone bundle".to_string())
     );
 
-    let addr = SocketAddr::from(([127, 0, 0, 1], port));
-    println!("FerroIDE listening at http://{addr}");
-    println!("Active workspace: {}", initial_ws.display());
-    println!("Frontend bundle: {}", frontend_dir.display());
-
     if auto_open {
-        let url = format!("http://{addr}");
+        let url = format!("http://{bound_addr}");
         let _ = open::that(url);
     }
 
-    let listener = tokio::net::TcpListener::bind(addr)
-        .await
-        .expect("Failed to bind FerroIDE port");
     axum::serve(listener, app).await.expect("Server error");
 }

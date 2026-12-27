@@ -5,7 +5,7 @@ use axum::{
     body::Body,
     extract::{
         ws::{Message, WebSocket, WebSocketUpgrade},
-        Path as AxumPath, State,
+        Path as AxumPath, Query, State,
     },
     http::{header, StatusCode},
     response::{IntoResponse, Response},
@@ -901,6 +901,122 @@ pub async fn build_docs(
         "ok": true,
         "entryUrl": out.1.unwrap_or_else(|| "/docs/".to_string()),
     })))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DownloadExeQuery {
+    pub package: Option<String>,
+    pub bin: Option<String>,
+    pub release: Option<bool>,
+}
+
+pub async fn download_exe(
+    State(state): State<AppState>,
+    Query(q): Query<DownloadExeQuery>,
+) -> Result<Response, (StatusCode, String)> {
+    let root = state.get_workspace().await;
+    if !root.join("Cargo.toml").exists() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Current workspace does not contain a Cargo.toml project.".to_string(),
+        ));
+    }
+
+    let settings = state.settings.read().await.clone();
+    let release = q.release.unwrap_or(true);
+    let pkg = q.package.clone().filter(|s| !s.trim().is_empty());
+    let bin = q.bin.clone().filter(|s| !s.trim().is_empty());
+
+    let exe_path = tokio::task::spawn_blocking(move || -> Result<PathBuf, String> {
+        let mut cmd = Command::new("cargo");
+        cmd.args(["build", "--message-format=json"]).current_dir(&root);
+        if release {
+            cmd.arg("--release");
+        }
+        if let Some(ref p) = pkg {
+            cmd.args(["-p", p.trim()]);
+        }
+        if let Some(ref b) = bin {
+            cmd.args(["--bin", b.trim()]);
+        }
+        if settings.all_features {
+            cmd.arg("--all-features");
+        } else if !settings.cargo_features.trim().is_empty() {
+            cmd.args(["--features", settings.cargo_features.trim()]);
+        }
+        msvc_env::apply_env_std(&mut cmd, Some(&settings.custom_rustflags));
+
+        let out = cmd.output().map_err(|e| e.to_string())?;
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        let mut matched_exe: Option<PathBuf> = None;
+
+        for line in stdout.lines() {
+            let Ok(val) = serde_json::from_str::<serde_json::Value>(line) else {
+                continue;
+            };
+            if val.get("reason").and_then(|r| r.as_str()) != Some("compiler-artifact") {
+                continue;
+            }
+            let is_bin = val
+                .get("target")
+                .and_then(|t| t.get("kind"))
+                .and_then(|k| k.as_array())
+                .is_some_and(|arr| arr.iter().any(|x| x.as_str() == Some("bin")));
+            if !is_bin {
+                continue;
+            }
+            if let Some(exec) = val.get("executable").and_then(|e| e.as_str()) {
+                let target_name = val
+                    .get("target")
+                    .and_then(|t| t.get("name"))
+                    .and_then(|n| n.as_str())
+                    .unwrap_or("");
+                if let Some(ref wanted_bin) = bin {
+                    if target_name == wanted_bin.trim() {
+                        matched_exe = Some(PathBuf::from(exec));
+                    }
+                } else {
+                    matched_exe = Some(PathBuf::from(exec));
+                }
+            }
+        }
+
+        if !out.status.success() {
+            let stderr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+            return Err(if stderr.is_empty() {
+                "Cargo build failed — check Build Output for errors.".to_string()
+            } else {
+                stderr
+            });
+        }
+
+        matched_exe.ok_or_else(|| {
+            "No binary executable target found in this workspace (library crates do not produce a .exe)."
+                .to_string()
+        })
+    })
+    .await
+    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+    .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
+
+    let bytes = tokio::fs::read(&exe_path)
+        .await
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let filename = exe_path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_else(|| "app.exe".to_string());
+
+    Response::builder()
+        .status(StatusCode::OK)
+        .header(header::CONTENT_TYPE, "application/octet-stream")
+        .header(
+            header::CONTENT_DISPOSITION,
+            format!("attachment; filename=\"{filename}\""),
+        )
+        .body(Body::from(bytes))
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
 }
 
 pub async fn serve_docs(

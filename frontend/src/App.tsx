@@ -10,6 +10,7 @@ import {
   Code2,
   Columns,
   Command,
+  Download,
   FileCode,
   FilePlus,
   FlaskConical,
@@ -152,6 +153,7 @@ export default function App() {
   const [runArgs, setRunArgs] = useState<string>("");
 
   const [cargoRunning, setCargoRunning] = useState(false);
+  const [exportingExe, setExportingExe] = useState(false);
   const [cargoOutput, setCargoOutput] = useState<string[]>([]);
   const [cargoDiagnostics, setCargoDiagnostics] = useState<DiagnosticItem[]>([]);
   const [lspDiagnostics, setLspDiagnostics] = useState<Record<string, DiagnosticItem[]>>({});
@@ -414,6 +416,39 @@ export default function App() {
     cargoWsRef.current = ws;
     return ws;
   }, [refreshTreeAndGit]);
+
+  const handleDownloadExe = useCallback(async () => {
+    setExportingExe(true);
+    notify("Building release .exe...");
+    try {
+      const params = new URLSearchParams();
+      if (selectedPackage) params.set("package", selectedPackage);
+      if (selectedBin) params.set("bin", selectedBin);
+      params.set("release", "true");
+      const res = await fetch(`/api/cargo/download-exe?${params.toString()}`);
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      const disp = res.headers.get("Content-Disposition") || "";
+      const m = /filename="([^"]+)"/.exec(disp);
+      const filename = m?.[1] || `${selectedBin || selectedPackage || "app"}.exe`;
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      notify(`Downloaded ${filename}`);
+    } catch (err) {
+      notify(err instanceof Error ? err.message : "Failed to build .exe");
+    } finally {
+      setExportingExe(false);
+    }
+  }, [notify, selectedBin, selectedPackage]);
 
   const runCargoAction = useCallback(
     (action: string, overrides?: { package?: string; testFilter?: string; customCommand?: string }) => {
@@ -1045,6 +1080,14 @@ export default function App() {
           <button className="btn" disabled={cargoRunning} onClick={() => runCargoAction("test", { package: "" })} title="Cargo Test All Workspace Crates">
             <FlaskConical size={13} /> Test
           </button>
+          <button
+            className="btn"
+            disabled={cargoRunning || exportingExe}
+            onClick={handleDownloadExe}
+            title="Compile release binary and download as .exe"
+          >
+            <Download size={13} color="var(--accent)" /> {exportingExe ? "Exporting..." : ".exe"}
+          </button>
           {cargoRunning && (
             <button className="btn btn-danger" onClick={() => api.stopCargo()} title="Stop running Cargo command">
               <Square size={12} /> Stop
@@ -1229,6 +1272,7 @@ export default function App() {
                   setDiffTab(null);
                   setDocsUrl(url);
                 }}
+                onDownloadExe={handleDownloadExe}
                 onNotify={notify}
               />
             )}
