@@ -14,11 +14,11 @@
 
 <br />
 
-[![Download FerroIDE-Setup.exe](https://img.shields.io/badge/Download-FerroIDE--Setup.exe%20(Installer)-238651?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe)
-[![Portable ferro-ide.exe](https://img.shields.io/badge/Portable-ferro--ide.exe-1f242d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe)
-[![View Releases](https://img.shields.io/badge/GitHub-Releases-1f242d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Rao236/ferro-ide/releases)
+[![Download FerroIDE-Setup.exe](https://img.shields.io/badge/Download-FerroIDE--Setup.exe%20(Installer)-238651?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Conectout/ferro-ide/releases/latest/download/FerroIDE-Setup.exe)
+[![Portable ferro-ide.exe](https://img.shields.io/badge/Portable-ferro--ide.exe-1f242d?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Conectout/ferro-ide/releases/latest/download/ferro-ide.exe)
+[![View Releases](https://img.shields.io/badge/GitHub-Releases-1f242d?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Conectout/ferro-ide/releases)
 
-> **Native Desktop Window + Desktop Shortcut:** Run [`FerroIDE-Setup.exe`](https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe) to install FerroIDE, create your **Desktop shortcut**, and launch FerroIDE in its **own standalone WebView2 desktop window** (not Chrome).
+> **Native Desktop Window + Desktop Shortcut:** Run [`FerroIDE-Setup.exe`](https://github.com/Conectout/ferro-ide/releases/latest/download/FerroIDE-Setup.exe) to install FerroIDE, create your **Desktop shortcut**, and launch FerroIDE in its **own standalone WebView2 desktop window** (not Chrome).
 
 </div>
 
@@ -101,7 +101,7 @@ flowchart LR
 ## Quick Start
 
 ### Option A: Direct Windows Installer (`FerroIDE-Setup.exe` — Recommended)
-1. Download [`FerroIDE-Setup.exe`](https://github.com/Rao236/ferro-ide/releases/latest/download/FerroIDE-Setup.exe) (or portable [`ferro-ide.exe`](https://github.com/Rao236/ferro-ide/releases/latest/download/ferro-ide.exe)) from [GitHub Releases](https://github.com/Rao236/ferro-ide/releases).
+1. Download [`FerroIDE-Setup.exe`](https://github.com/Conectout/ferro-ide/releases/latest/download/FerroIDE-Setup.exe) (or portable [`ferro-ide.exe`](https://github.com/Conectout/ferro-ide/releases/latest/download/ferro-ide.exe)) from [GitHub Releases](https://github.com/Conectout/ferro-ide/releases).
 2. Run `FerroIDE-Setup.exe` — it installs to `%LOCALAPPDATA%\Programs\FerroIDE`, creates a **Desktop shortcut (`FerroIDE`)** and Start Menu shortcut, and launches FerroIDE in its **own native desktop window** (WebView2).
 3. Make sure your system has Rust installed (`rustup component add rust-analyzer clippy rustfmt`).
 

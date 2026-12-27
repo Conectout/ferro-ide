@@ -117,7 +117,7 @@
   });
 
   // Fetch latest GitHub Release metadata gracefully
-  fetch("https://api.github.com/repos/Rao236/ferro-ide/releases/latest")
+  fetch("https://api.github.com/repos/Conectout/ferro-ide/releases/latest")
     .then(function (r) {
       return r.ok ? r.json() : null;
     })
